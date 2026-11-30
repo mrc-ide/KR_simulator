@@ -17,6 +17,7 @@ tests/output/
 
 # Files the notebooks write when they are run
 notebooks/output/
+notebooks/tutorial_depth.zip
 .ipynb_checkpoints/
 
 # Website build output (Quarto)
