@@ -121,7 +121,10 @@ def process_host_depth_vcf(sim_id, input_vcf, ind_node_map_csv, output_dir, rand
     check_error_rates(error_wt_mut, error_mut_wt)
     with_errors = error_wt_mut > 0 or error_mut_wt > 0
     n_wt_mut = n_mut_wt = 0
-    rng = np.random.default_rng(random_seed)
+    # errors get their own random numbers, so adding error leaves every depth and read split unchanged
+    seeds = np.random.SeedSequence(random_seed)
+    rng = np.random.default_rng(seeds)
+    error_rng = np.random.default_rng(seeds.spawn(1)[0])
 
     # --- build node_id -> ind_id from CSV for this sim_id ---
     node_to_ind = {}
@@ -260,7 +263,7 @@ def process_host_depth_vcf(sim_id, input_vcf, ind_node_map_csv, output_dir, rand
                 alleles = site_alleles(line.rstrip("\n").split("\t", 9)[9], n_strains)[np.maximum(slot_cols, 0)]
                 use = is_slot & (alleles >= 0) & (alleles < n_alleles)
                 if with_errors:
-                    flips = apply_errors(rng, alleles, use, n_alleles, error_wt_mut, error_mut_wt)
+                    flips = apply_errors(error_rng, alleles, use, n_alleles, error_wt_mut, error_mut_wt)
                     n_wt_mut += flips[0]
                     n_mut_wt += flips[1]
                 counts = np.zeros((n_hosts, n_alleles), dtype=np.int64)
