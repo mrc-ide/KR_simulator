@@ -83,14 +83,13 @@ Imagine taking a blood sample from a host that carries three strains, A, B and C
 
 ![Read depth along the 14 chromosomes of Pf8 sample PF1066-Cx (sWGA, Ghana 2014), averaged in 500 bp windows. Depth ranges from 0 at most chromosome ends to thousands of reads in a few over-amplified spots, around a median of 41 reads.](website_fig/depth_along_genome_PF1066-Cx.png){fig-alt="Fourteen panels, one per chromosome, showing mean read depth per 500 bp window on a log scale; depth fluctuates between about 10 and 100, drops to near 0 at chromosome ends and in some internal gaps, and spikes above 1,000 in places."}
 
-This matters: where depth is low, a minority strain like C can get no reads at all, and the site looks as if it weren't there. krsim gets the read depth along the genome in one of two ways:
+This matters: where depth is low, a minority strain like C can get no reads at all, and the site looks as if it weren't there. krsim gets the read depth along the genome in one of two ways.
 
-- **your own data**: the depth along the genome of real sequenced samples, one per host
-- **krsim's depth model**, for sWGA or gDNA samples, which needs no data
+**1. Your own data.** You provide the depth of your own sequenced samples, one per host. For each sample, `krsim depth-zip` turns the mosdepth per-base output into the mean and SD of depth in every 500 bp window, and krsim then builds the host VCF from these: each site's read count is drawn from its window's mean and SD.
 
-**The depth model.** sWGA and gDNA data were modelled separately. Through model selection on all QC-pass samples of [MalariaGEN Pf8](https://doi.org/10.12688/wellcomeopenres.24031.1), depth along the genome is modelled with an AR(8) model for sWGA and an ARMA(2,2) model for gDNA. In both, nearby stretches of the genome have similar depth, and Student t kicks allow the sudden dips and spikes seen in real samples. Each host also gets its own typical depth, so some hosts are sequenced more deeply than others. The model also allows for low depth near the chromosome ends (telomeres) in sWGA, and caps depth at the highest value seen in Pf8.
+**2. The depth model.** No data needed. sWGA and gDNA data were modelled separately, base by base along the genome. Through model selection on [MalariaGEN Pf8](https://doi.org/10.12688/wellcomeopenres.24031.1) samples, depth is modelled with an AR(152) model with Student t kicks for both. Hosts also differ in their overall depth, as real samples do. The model also allows for low depth near the chromosome ends (telomeres) in sWGA, and caps depth at the highest value seen in Pf8.
 
-The model is deliberately simple. It gives a realistic starting point for first insights and is very light to run. For more accuracy, use your own depth data.
+The model gives a realistic starting point without any data of your own. For more accuracy, use your own depth data.
 
 **Sequencing error.** Optionally, `--error_wt_mut` and `--error_mut_wt` add error at the sample level. At each site, each strain's allele is read wrong with that chance (WT read as MUT, or MUT read as WT), and all of that strain's reads go to the wrong allele. MUT read as WT is usually the more common. The error applies to the host VCF only, so the strain VCF still holds the true alleles to compare against.
 
