@@ -9,7 +9,7 @@ Start here to explore the model and see how it works. This example is deliberate
 
 ## Run the notebook
 
-The Jupyter notebook runs every `krsim` command on this example and looks at what each one writes. Change the parameters to see how transmission changes.
+The Jupyter notebook runs the core parts of `krsim` on this example and looks at what each one writes. Change the parameters to see how transmission changes.
 
 Open it in **Google Colab** (needs a Google account); there is nothing to install. Run the first cell, which installs krsim, then run the rest with **Runtime → Run all**.
 
